@@ -14,12 +14,12 @@ import javafx.stage.Stage;
 
 public class Chess extends Application {
 
-    private ChessGame displayedGame;
+    private static ChessGame displayedGame;
 
     private Group root;
     private HBox layout;
-    private VBox gameView;
-    private ControlPanel controlPanel;
+    private static VBox gameView;
+    private static ControlPanel controlPanel;
     private Scene scene;
 
     @Override public void init() {
@@ -28,13 +28,13 @@ public class Chess extends Application {
         this.root = new Group();
 
         this.layout = new HBox();
-        this.gameView = new VBox();
-        this.controlPanel = new ControlPanel(this);
+        gameView = new VBox();
+        controlPanel = new ControlPanel(0.0);
 
         this.root.getChildren().add(MouseActions.mouseImageView);
 
-        this.layout.getChildren().add(this.gameView);
-        this.layout.getChildren().add(this.controlPanel.getContainer());
+        this.layout.getChildren().add(gameView);
+        this.layout.getChildren().add(controlPanel.getRoot());
         this.root.getChildren().add(this.layout);
 
         this.scene = new Scene(root);
@@ -47,7 +47,7 @@ public class Chess extends Application {
         stage.setScene(this.scene);
 
         //this.controlPanel.createNewGame(getDefaultAgent(), new Player(true), SinglePawnEndgame.samplePosition(), new ChessBoard(Point2D.ZERO, false, false, new BoardUISettings()), false);
-        this.controlPanel.createNewGame(new Player(), ControlPanel.getDefaultAgent(), new ChessPosition(), new ChessBoard(Point2D.ZERO, false, false, this.controlPanel.configureSettings()), true);
+        controlPanel.createNewGame(new Player(), ControlPanel.getDefaultAgent(), new ChessPosition(), new ChessBoard(Point2D.ZERO, false, false, this.controlPanel.configureSettings()), true);
 
         stage.sizeToScene();
         stage.show();
@@ -56,18 +56,19 @@ public class Chess extends Application {
         
     }
 
-    public void loadGame(ChessGame game) {
+    public static void loadGame(ChessGame game) {
         System.out.println("Loading game...");
-        if (this.displayedGame != null) {
+        if (displayedGame != null) {
             //this.displayedGame.forceEnd();
-            this.gameView.getChildren().remove(this.displayedGame.getBoard().getRoot());
+            gameView.getChildren().remove(displayedGame.getBoard().getRoot());
         }
-        this.gameView.getChildren().add(game.getBoard().getRoot());
-        this.displayedGame = game;
+        gameView.getChildren().add(game.getBoard().getRoot());
+        controlPanel.adjustHeight(game.getBoard().getBoardSize());
+        displayedGame = game;
         System.out.println("Done.");
     }
 
-    public ChessGame getDisplayedGame() {
-        return this.displayedGame;
+    public static ChessGame getDisplayedGame() {
+        return displayedGame;
     }
 }

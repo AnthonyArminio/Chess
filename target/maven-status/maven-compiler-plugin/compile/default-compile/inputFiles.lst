@@ -7,6 +7,11 @@ C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\ChessBoard.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\ControlPanel.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\PromotionUI.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\Square.java
+C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\style\ButtonStyle.java
+C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\style\Style.java
+C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\style\StyledButton.java
+C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\style\StyledText.java
+C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\style\TextStyle.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\intel\Agent.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\intel\Player.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\intel\strategy\Evaluation.java

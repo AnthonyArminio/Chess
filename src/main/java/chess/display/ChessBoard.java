@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import chess.application.ChessGame;
+import chess.application.MouseActions;
 import chess.intel.Player;
 import chess.logic.ChessMove;
 import chess.logic.ChessPiece;
@@ -13,11 +14,10 @@ import chess.logic.util.ChessLogic;
 import chess.logic.util.GridMath;
 import javafx.geometry.Point2D;
 import javafx.scene.Group;
-import javafx.scene.layout.GridPane;
-import chess.application.MouseActions;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.GridPane;
 
 /**
  * Represents a grid of squares contained within a Pane object. The light square color and dark
@@ -36,6 +36,7 @@ public class ChessBoard {
     private Set<ChessMove> highlightedMoves;
     private BoardUISettings settings;
 
+    private double boardSize;
     private double squareSize;
     private Point2D origin;
 
@@ -54,6 +55,7 @@ public class ChessBoard {
     public ChessBoard(Point2D origin, boolean flipped, boolean flip, BoardUISettings settings) {
         this.origin = origin;
         this.settings = settings;
+        this.boardSize = settings.getBoardSize();
         this.squareSize = settings.getBoardSize() / 8.0;
 
         this.chessBoard = new Group();
@@ -293,6 +295,10 @@ public class ChessBoard {
 
     public Point2D getOrigin() {
         return this.origin;
+    }
+
+    public double getBoardSize() {
+        return this.boardSize;
     }
 
     public double getSquareSize() {

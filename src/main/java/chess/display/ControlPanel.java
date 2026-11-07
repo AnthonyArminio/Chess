@@ -4,6 +4,9 @@ import java.util.ArrayList;
 
 import chess.application.Chess;
 import chess.application.ChessGame;
+import chess.display.style.Style;
+import chess.display.style.StyledButton;
+import chess.display.style.StyledText;
 import chess.intel.Agent;
 import chess.intel.Player;
 import chess.intel.strategy.PositionalStrategy;
@@ -14,9 +17,12 @@ import chess.intel.technique.SingleRookEndgame;
 import chess.logic.ChessPosition;
 import javafx.collections.FXCollections;
 import javafx.geometry.Point2D;
+import javafx.scene.Group;
 import javafx.scene.control.Button;
 import javafx.scene.control.ChoiceBox;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
 
 /**
@@ -27,58 +33,73 @@ public class ControlPanel {
     private static final String[] OPPONENT_TYPE_OPTIONS = {"Human (Hot Seat)", "Computer"};
     private static final String[] PLAYER_COLOR_OPTIONS = {"White", "Black", "Random"};
 
-    private final Chess app;
+    private final Group root;
     private final VBox container;
+    private Rectangle backdrop;
     private final VBox choiceBoxContainer;
     private final VBox opponentTypeSelectContainer;
     private final VBox playerColorSelectContainer;
     private final Button newGameButton;
-    private final Button testGameButton;
+    //private final Button testGameButton;
     private final ChoiceBox<String> opponentTypeSelect;
     private final ChoiceBox<String> playerColorSelect;
+    private double height;
 
-    public ControlPanel(Chess app){
-        this.app = app;
+    public ControlPanel(double height) {
+        this.root = new Group();
 
-        this.newGameButton = new Button("New Game");
-        this.newGameButton.setOnAction(e -> onNewGameButtonPressed());
+        this.height = height;
+        this.backdrop = new Rectangle(Style.CONTROL_PANEL_WIDTH, this.height, Color.web(Style.CONTROL_PANEL_BACKDROP_COLOR));
+        this.backdrop.setStroke(Color.web(Style.CONTROL_PANEL_BACKDROP_BORDER_COLOR));
+        this.backdrop.setStrokeWidth(Style.CONTROL_PANEL_BACKDROP_BORDER_THICKNESS);
 
         this.container = new VBox();
-        this.container.getChildren().add(new Text("Configure New Game\n"));
-        
-        this.choiceBoxContainer = new VBox();
-        this.opponentTypeSelectContainer = new VBox();
-        this.playerColorSelectContainer = new VBox();
 
-        this.opponentTypeSelectContainer.getChildren().add(new Text("Play Against:"));
+        this.choiceBoxContainer = new VBox();
+
+        this.opponentTypeSelectContainer = new VBox();
+        this.opponentTypeSelectContainer.getChildren().add(new StyledText("Play Against:", Style.DEFAULT_TEXT_STYLE).get());
+
         ArrayList<String> opponentTypeOptions = new ArrayList<>();
         for (String option : OPPONENT_TYPE_OPTIONS){
             opponentTypeOptions.add(option);
         }
         this.opponentTypeSelect = new ChoiceBox<>(FXCollections.<String>observableList(opponentTypeOptions));
         this.opponentTypeSelect.setOnAction(e -> onChoiceBoxUpdated());
+
         this.opponentTypeSelectContainer.getChildren().add(this.opponentTypeSelect);
 
-        this.playerColorSelectContainer.getChildren().add(new Text("Play As:"));
+        this.playerColorSelectContainer = new VBox();
+        this.playerColorSelectContainer.getChildren().add(new StyledText("Play As:", Style.DEFAULT_TEXT_STYLE).get());
         ArrayList<String> playerColorOptions = new ArrayList<>();
         for (String option : PLAYER_COLOR_OPTIONS){
             playerColorOptions.add(option);
         }
         this.playerColorSelect = new ChoiceBox<>(FXCollections.<String>observableList(playerColorOptions));
+
         this.playerColorSelectContainer.getChildren().add(this.playerColorSelect);
-        
+
         this.choiceBoxContainer.getChildren().add(this.opponentTypeSelectContainer);
+
+        this.newGameButton = new StyledButton("New Game", Style.BUTTON_STYLE).get();
+        this.newGameButton.setOnAction(e -> onNewGameButtonPressed());
+
+        this.container.getChildren().add(new StyledText("Configure New Game\n", Style.DEFAULT_TEXT_STYLE).get());
         this.container.getChildren().add(this.choiceBoxContainer);
         this.container.getChildren().add(new Text(""));
         this.container.getChildren().add(this.newGameButton);
 
-        this.testGameButton = new Button("Test Game");
-        this.testGameButton.setOnAction(e -> onTestGameButtonPressed());
-        this.container.getChildren().add(this.testGameButton);
+        this.root.getChildren().add(this.backdrop);
+        this.root.getChildren().add(this.container);
     }
 
-    public VBox getContainer(){
-        return this.container;
+    public Group getRoot(){
+        return this.root;
+    }
+
+    public void adjustHeight(double height) {
+        this.height = height;
+        this.backdrop.setHeight(this.height);
     }
 
     private void onNewGameButtonPressed(){
@@ -103,7 +124,7 @@ public class ControlPanel {
             flipAtStart = !userPlaysWhite;
         }
 
-        this.app.getDisplayedGame().stop();
+        Chess.getDisplayedGame().stop();
         
         BoardUISettings settings = configureSettings();
         createNewGame(whitePlayer, blackPlayer, new ChessBoard(Point2D.ZERO, flipAtStart, flip, settings), true);
@@ -122,7 +143,7 @@ public class ControlPanel {
     }
 
     private void onTestGameButtonPressed() {
-        this.app.getDisplayedGame().stop();
+        Chess.getDisplayedGame().stop();
 
         BoardUISettings settings = configureSettings();
         createNewGame(getDefaultAgent(), getDefaultAgent(), SingleRookEndgame.randomSamplePosition(), new ChessBoard(Point2D.ZERO, false, false, settings), true);
@@ -135,7 +156,7 @@ public class ControlPanel {
     public ChessGame createNewGame(Player whitePlayer, Player blackPlayer, ChessPosition startingPosition, ChessBoard board, boolean printMoves) {
         ChessGame game = new ChessGame(whitePlayer, blackPlayer, startingPosition, true);
         board.loadGame(game);
-        this.app.loadGame(game);
+        Chess.loadGame(game);
         game.start();
         return game;
     }
@@ -143,14 +164,14 @@ public class ControlPanel {
     public ChessGame createNewGame(Player whitePlayer, Player blackPlayer, ChessBoard board, boolean printMoves) {
         ChessGame game = new ChessGame(whitePlayer, blackPlayer, true);
         board.loadGame(game);
-        this.app.loadGame(game);
+        Chess.loadGame(game);
         game.start();
         return game;
     }
 
     public ChessGame createNewGame(Player whitePlayer, Player blackPlayer, boolean printMoves) {
         ChessGame game = new ChessGame(whitePlayer, blackPlayer, true);
-        this.app.loadGame(game);
+        Chess.loadGame(game);
         game.start();
         return game;
     }
