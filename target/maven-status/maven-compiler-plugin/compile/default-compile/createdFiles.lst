@@ -18,6 +18,7 @@ chess\intel\training\StandardInputStrategy.class
 chess\application\Chess.class
 chess\intel\strategy\TechnicalEvaluation.class
 chess\intel\technique\util\TechniqueLogic.class
+chess\display\style\RegionStyle.class
 chess\application\MouseActions.class
 chess\intel\strategy\util\EvaluationConfidence.class
 chess\intel\strategy\Strategy.class
@@ -51,4 +52,3 @@ chess\intel\technique\SingleRookEndgame.class
 chess\logic\CompressedPosition.class
 chess\intel\strategy\MaterialisticStrategy.class
 chess\intel\training\Generation.class
-test\HelloWorld.class

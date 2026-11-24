@@ -2,26 +2,21 @@ package chess.display.style;
 
 import javafx.scene.text.Text;
 
-public class StyledText {
-    private final Text base;
+public class StyledText extends Text {
     private TextStyle style;
 
     public StyledText(String rawText, TextStyle style) {
-        this.base = new Text(rawText);
+        super(rawText);
         apply(style);
         this.style = style;
     }
 
     private void apply(TextStyle style) {
-        this.base.setFont(style.getFont());
-        this.base.setFill(style.getColor());
+        setFont(style.getFont());
+        setFill(style.getColor());
     }
 
-    public Text get() {
-        return this.base;
-    }
-
-    public TextStyle getStyle() {
+    public TextStyle getTextStyle() {
         return this.style;
     }
 

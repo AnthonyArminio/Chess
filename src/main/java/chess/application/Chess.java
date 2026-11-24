@@ -33,6 +33,8 @@ public class Chess extends Application {
 
         this.root.getChildren().add(MouseActions.mouseImageView);
 
+        //this.layout.setAlignment(Pos.TOP_LEFT);
+        //this.layout.setFillHeight(false);
         this.layout.getChildren().add(gameView);
         this.layout.getChildren().add(controlPanel.getRoot());
         this.root.getChildren().add(this.layout);

@@ -49,7 +49,7 @@ public class ControlPanel {
         this.root = new Group();
 
         this.height = height;
-        this.backdrop = new Rectangle(Style.CONTROL_PANEL_WIDTH, this.height, Color.web(Style.CONTROL_PANEL_BACKDROP_COLOR));
+        this.backdrop = new Rectangle(Style.CONTROL_PANEL_WIDTH, this.height - Style.CONTROL_PANEL_BACKDROP_BORDER_THICKNESS, Color.web(Style.CONTROL_PANEL_BACKDROP_COLOR));
         this.backdrop.setStroke(Color.web(Style.CONTROL_PANEL_BACKDROP_BORDER_COLOR));
         this.backdrop.setStrokeWidth(Style.CONTROL_PANEL_BACKDROP_BORDER_THICKNESS);
 
@@ -58,7 +58,7 @@ public class ControlPanel {
         this.choiceBoxContainer = new VBox();
 
         this.opponentTypeSelectContainer = new VBox();
-        this.opponentTypeSelectContainer.getChildren().add(new StyledText("Play Against:", Style.DEFAULT_TEXT_STYLE).get());
+        this.opponentTypeSelectContainer.getChildren().add(new StyledText("Play Against:", Style.DEFAULT_TEXT_STYLE));
 
         ArrayList<String> opponentTypeOptions = new ArrayList<>();
         for (String option : OPPONENT_TYPE_OPTIONS){
@@ -70,7 +70,7 @@ public class ControlPanel {
         this.opponentTypeSelectContainer.getChildren().add(this.opponentTypeSelect);
 
         this.playerColorSelectContainer = new VBox();
-        this.playerColorSelectContainer.getChildren().add(new StyledText("Play As:", Style.DEFAULT_TEXT_STYLE).get());
+        this.playerColorSelectContainer.getChildren().add(new StyledText("Play As:", Style.DEFAULT_TEXT_STYLE));
         ArrayList<String> playerColorOptions = new ArrayList<>();
         for (String option : PLAYER_COLOR_OPTIONS){
             playerColorOptions.add(option);
@@ -81,10 +81,10 @@ public class ControlPanel {
 
         this.choiceBoxContainer.getChildren().add(this.opponentTypeSelectContainer);
 
-        this.newGameButton = new StyledButton("New Game", Style.BUTTON_STYLE).get();
+        this.newGameButton = new StyledButton("New Game", Style.BUTTON_STYLE);
         this.newGameButton.setOnAction(e -> onNewGameButtonPressed());
 
-        this.container.getChildren().add(new StyledText("Configure New Game\n", Style.DEFAULT_TEXT_STYLE).get());
+        this.container.getChildren().add(new StyledText("Configure New Game\n", Style.DEFAULT_TEXT_STYLE));
         this.container.getChildren().add(this.choiceBoxContainer);
         this.container.getChildren().add(new Text(""));
         this.container.getChildren().add(this.newGameButton);
@@ -99,7 +99,7 @@ public class ControlPanel {
 
     public void adjustHeight(double height) {
         this.height = height;
-        this.backdrop.setHeight(this.height);
+        this.backdrop.setHeight(this.height - Style.CONTROL_PANEL_BACKDROP_BORDER_THICKNESS);
     }
 
     private void onNewGameButtonPressed(){
