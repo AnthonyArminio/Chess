@@ -51,10 +51,17 @@ public class Style {
     private static final double DEFAULT_BUTTON_HEIGHT = 30.0;
     private static final double DEFAULT_BUTTON_ARC_RADIUS = 5.0;
 
+    // Control Panel
     public static final double CONTROL_PANEL_WIDTH = 150.0;
     public static final String CONTROL_PANEL_BACKDROP_COLOR = "#111111";
     public static final String CONTROL_PANEL_BACKDROP_BORDER_COLOR = PRIMARY_COLOR;
     public static final double CONTROL_PANEL_BACKDROP_BORDER_THICKNESS = 3.0;
+
+    // Player Color Select
+    public static final double PCS_BUTTON_WIDTH = 100.0;
+    public static final double PCS_BUTTON_HEIGHT = 30.0;
+    public static final String PCS_WHITE_BUTTON_ICON_PATH = "file:assets/sprites/White_King.png";
+    public static final String PCS_WHITE_BUTTON_COLOR = "#ffffff";
 
     public static final TextStyle DEFAULT_TEXT_STYLE = configureTextStyle();
     public static final ButtonStyle BUTTON_STYLE = configureButtonStyle();

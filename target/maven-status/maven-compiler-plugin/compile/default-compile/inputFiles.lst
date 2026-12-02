@@ -4,10 +4,13 @@ C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\application\ChessRunner
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\application\MouseActions.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\BoardUISettings.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\ChessBoard.java
-C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\ControlPanel.java
+C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\control\ControlPanel.java
+C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\control\PlayerColorSelect.java
+C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\control\SelectableButton.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\PromotionUI.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\Square.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\style\ButtonStyle.java
+C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\style\ImageStyle.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\style\RegionStyle.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\style\Style.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\style\StyledButton.java

@@ -1,7 +1,7 @@
 package chess.application;
 
 import chess.display.ChessBoard;
-import chess.display.ControlPanel;
+import chess.display.control.ControlPanel;
 import chess.intel.Player;
 import chess.logic.ChessPosition;
 import javafx.application.Application;

@@ -1,9 +1,11 @@
-package chess.display;
+package chess.display.control;
 
 import java.util.ArrayList;
 
 import chess.application.Chess;
 import chess.application.ChessGame;
+import chess.display.BoardUISettings;
+import chess.display.ChessBoard;
 import chess.display.style.Style;
 import chess.display.style.StyledButton;
 import chess.display.style.StyledText;
@@ -24,6 +26,7 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
+import chess.display.control.PlayerColorSelect;
 
 /**
  * Represents a control panel that the user may use to control game options.
@@ -42,7 +45,7 @@ public class ControlPanel {
     private final Button newGameButton;
     //private final Button testGameButton;
     private final ChoiceBox<String> opponentTypeSelect;
-    private final ChoiceBox<String> playerColorSelect;
+    private final PlayerColorSelect playerColorSelect;
     private double height;
 
     public ControlPanel(double height) {
@@ -71,13 +74,9 @@ public class ControlPanel {
 
         this.playerColorSelectContainer = new VBox();
         this.playerColorSelectContainer.getChildren().add(new StyledText("Play As:", Style.DEFAULT_TEXT_STYLE));
-        ArrayList<String> playerColorOptions = new ArrayList<>();
-        for (String option : PLAYER_COLOR_OPTIONS){
-            playerColorOptions.add(option);
-        }
-        this.playerColorSelect = new ChoiceBox<>(FXCollections.<String>observableList(playerColorOptions));
-
-        this.playerColorSelectContainer.getChildren().add(this.playerColorSelect);
+        
+        this.playerColorSelect = new PlayerColorSelect();
+        this.playerColorSelectContainer.getChildren().add(this.playerColorSelect.getRoot());
 
         this.choiceBoxContainer.getChildren().add(this.opponentTypeSelectContainer);
 

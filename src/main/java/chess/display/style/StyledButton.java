@@ -1,19 +1,35 @@
 package chess.display.style;
 
 import javafx.scene.control.Button;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 
 public class StyledButton extends Button {
-    private ButtonStyle style;
+    protected ButtonStyle style;
     private RegionStyle appliedRegionStyle;
-    private boolean isHovered;
-    private boolean isPressed;
+    protected boolean isHovered;
+    protected boolean isPressed;
+    private final boolean usesIcon;
+    private ImageView iconIV;
 
     public StyledButton(String rawText, ButtonStyle style) {
         super(rawText);
-        apply(style);
         this.style = style;
         this.isHovered = false;
         this.isPressed = false;
+        this.usesIcon = false;
+        this.iconIV = null;
+        apply(style);
+    }
+
+    public StyledButton(Image icon, ButtonStyle style) {
+        super("");
+        this.style = style;
+        this.isHovered = false;
+        this.isPressed = false;
+        this.usesIcon = true;
+        this.iconIV = new ImageView(icon);
+        apply(style);
     }
 
     private void apply(ButtonStyle style) {
@@ -21,8 +37,16 @@ public class StyledButton extends Button {
             throw new IllegalArgumentException("StyledButton: failed to apply an initial RegionStyle as the idle RegionStyle is null.");
         }
 
-        this.setFont(style.getTextStyle().getFont());
-        this.setTextFill(style.getTextStyle().getColor());
+        if (!this.usesIcon) {
+            this.setFont(style.getTextStyle().getFont());
+            this.setTextFill(style.getTextStyle().getColor());
+        } else {
+            this.iconIV.setPreserveRatio(true);
+            this.iconIV.setFitWidth(style.getImageStyle().getPrefWidth());
+            this.iconIV.setFitHeight(style.getImageStyle().getPrefHeight());
+            this.setGraphic(this.iconIV);
+
+        }
         this.setRegionStyle(style.getIdleStyle());
         this.setShape(style.getShape());
 
@@ -34,7 +58,7 @@ public class StyledButton extends Button {
         this.setOnMouseReleased(e -> release());
     }
 
-    private void hover() {
+    protected void hover() {
         System.out.println("HOVER");
         this.isHovered = true;
         if (!this.isPressed) {
@@ -42,7 +66,7 @@ public class StyledButton extends Button {
         }
     }
 
-    private void unhover() {
+    protected void unhover() {
         System.out.println("UNHOVER");
         this.isHovered = false;
         if (!this.isPressed) {
@@ -50,13 +74,13 @@ public class StyledButton extends Button {
         }
     }
 
-    private void press() {
+    protected void press() {
         System.out.println("PRESS");
         this.isPressed = true;
         setRegionStyle(this.style.getPressedStyle());
     }
 
-    private void release() {
+    protected void release() {
         System.out.println("RELEASE");
         this.isPressed = false;
         if (!this.isHovered || !hasHoverStyle()) {
@@ -66,7 +90,7 @@ public class StyledButton extends Button {
         }
     }
 
-    private void setRegionStyle(RegionStyle rs) {
+    protected void setRegionStyle(RegionStyle rs) {
         if (rs != null) {
             this.appliedRegionStyle = rs;
             this.setBackground(rs.getBackground());

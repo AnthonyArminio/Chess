@@ -1,0 +1,70 @@
+package chess.display.control;
+
+import chess.display.style.ButtonStyle;
+import chess.display.style.StyledButton;
+import javafx.event.EventHandler;
+import javafx.scene.image.Image;
+import javafx.scene.input.MouseEvent;
+
+/**
+ * Represents a Button which is pressed down when clicked and only releases when explicitly told to.
+ * SelectableButton
+ */
+public class SelectableButton extends StyledButton {
+
+    private boolean isSelected;
+    
+    public SelectableButton(String rawText, ButtonStyle style) {
+        super(rawText, style);
+        this.isSelected = false;
+        setUpOnClick();
+    }
+
+    public SelectableButton(Image icon, ButtonStyle style) {
+        super(icon, style);
+        this.isSelected = false;
+        setUpOnClick();
+    }
+
+    public void setUpOnClick(EventHandler<MouseEvent> eh) {
+        if (eh == null) {
+            setUpOnClick();
+            return;
+        }
+        EventHandler<MouseEvent> fullEH = e -> {
+            this.isSelected = true;
+            setRegionStyle(this.style.getPressedStyle());
+            eh.handle(e);
+        };
+        this.setOnMouseClicked(fullEH);
+    }
+
+    private void setUpOnClick() {
+        EventHandler<MouseEvent> fullEH = e -> {
+            this.isSelected = true;
+            setRegionStyle(this.style.getPressedStyle());
+        };
+        this.setOnMouseClicked(fullEH);
+    }
+
+    public boolean isSelected() {
+        return this.isSelected;
+    }
+
+    public void deselect() {
+        this.isSelected = false;
+        setRegionStyle(this.style.getIdleStyle());
+    }
+
+    @Override protected void release() {
+        System.out.println("RELEASE");
+        this.isPressed = false;
+        if (!this.isSelected) {
+            if (!this.isHovered || !hasHoverStyle()) {
+                setRegionStyle(this.style.getIdleStyle());
+            } else {
+                setRegionStyle(this.style.getHoverStyle());
+            }
+        }
+    }
+}

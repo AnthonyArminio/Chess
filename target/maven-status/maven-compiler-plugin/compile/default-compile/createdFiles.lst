@@ -12,6 +12,7 @@ chess\intel\util\Vector.class
 chess\display\PromotionUI.class
 chess\logic\ChessPosition.class
 chess\logic\util\condition\DisplacementCondition.class
+chess\display\style\ImageStyle.class
 chess\logic\ChessPiece.class
 chess\intel\technique\SinglePawnEndgame.class
 chess\intel\training\StandardInputStrategy.class
@@ -21,6 +22,7 @@ chess\intel\technique\util\TechniqueLogic.class
 chess\display\style\RegionStyle.class
 chess\application\MouseActions.class
 chess\intel\strategy\util\EvaluationConfidence.class
+chess\display\control\PlayerColorSelect.class
 chess\intel\strategy\Strategy.class
 chess\intel\technique\util\PieceConfiguration.class
 chess\logic\util\GridMath.class
@@ -30,6 +32,7 @@ chess\logic\util\condition\Accumulator.class
 chess\intel\technique\Technique.class
 chess\intel\training\TrainingManager.class
 chess\intel\util\DataMath.class
+chess\display\control\SelectableButton.class
 chess\display\Square.class
 chess\application\ChessRunner.class
 chess\display\style\StyledText.class
@@ -38,6 +41,7 @@ chess\intel\training\InputStrategy.class
 chess\intel\training\TrainingRunner.class
 chess\intel\strategy\PositionalStrategy.class
 chess\intel\technique\SingleQueenEndgame.class
+chess\display\control\ControlPanel.class
 chess\intel\strategy\util\PositionalWeights.class
 chess\intel\training\Trainee.class
 test\Test.class
@@ -47,7 +51,6 @@ chess\intel\util\Matrix.class
 chess\intel\util\json\JsonInputStrategyAdapter.class
 chess\logic\util\condition\PositionalCondition.class
 chess\logic\ChessMove.class
-chess\display\ControlPanel.class
 chess\intel\technique\SingleRookEndgame.class
 chess\logic\CompressedPosition.class
 chess\intel\strategy\MaterialisticStrategy.class
