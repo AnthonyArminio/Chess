@@ -1,8 +1,11 @@
 package chess.display.style;
 
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.VBox;
+import javafx.scene.text.Text;
 
 public class StyledButton extends Button {
     protected ButtonStyle style;
@@ -10,24 +13,25 @@ public class StyledButton extends Button {
     protected boolean isHovered;
     protected boolean isPressed;
     private final boolean usesIcon;
-    private ImageView iconIV;
+    private final Text text;
+    private final ImageView iconIV;
 
     public StyledButton(String rawText, ButtonStyle style) {
-        super(rawText);
         this.style = style;
         this.isHovered = false;
         this.isPressed = false;
         this.usesIcon = false;
+        this.text = new Text(rawText);
         this.iconIV = null;
         apply(style);
     }
 
     public StyledButton(Image icon, ButtonStyle style) {
-        super("");
         this.style = style;
         this.isHovered = false;
         this.isPressed = false;
         this.usesIcon = true;
+        this.text = null;
         this.iconIV = new ImageView(icon);
         apply(style);
     }
@@ -36,17 +40,32 @@ public class StyledButton extends Button {
         if (style.getIdleStyle() == null) {
             throw new IllegalArgumentException("StyledButton: failed to apply an initial RegionStyle as the idle RegionStyle is null.");
         }
+        if (!this.usesIcon && style.getTextStyle() == null) {
+            throw new IllegalArgumentException("StyledButton: failed to apply non-text ButtonStyle to a text-labeled Button.");
+        }
+
+        VBox vbox = new VBox();
+        vbox.setPrefWidth(style.getPrefWidth());
+        vbox.setPrefHeight(style.getPrefHeight());
+        vbox.setAlignment(Pos.CENTER);
 
         if (!this.usesIcon) {
-            this.setFont(style.getTextStyle().getFont());
-            this.setTextFill(style.getTextStyle().getColor());
-        } else {
-            this.iconIV.setPreserveRatio(true);
-            this.iconIV.setFitWidth(style.getImageStyle().getPrefWidth());
-            this.iconIV.setFitHeight(style.getImageStyle().getPrefHeight());
-            this.setGraphic(this.iconIV);
+            this.text.setFont(style.getTextStyle().getFont());
+            this.text.setFill(style.getTextStyle().getColor());
+            vbox.getChildren().add(this.text);
 
+        } else {
+
+            this.iconIV.setPreserveRatio(true);
+            if (style.getPrefWidth() < style.getPrefHeight()) {
+                this.iconIV.setFitWidth(style.getPrefWidth());
+            } else {
+                this.iconIV.setFitHeight(style.getPrefHeight());
+            }
+            vbox.getChildren().add(this.iconIV);
         }
+        this.setGraphic(vbox);
+
         this.setRegionStyle(style.getIdleStyle());
         this.setShape(style.getShape());
 

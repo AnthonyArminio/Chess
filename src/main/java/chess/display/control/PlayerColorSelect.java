@@ -1,23 +1,25 @@
 package chess.display.control;
 
 import chess.display.style.ButtonStyle;
-import chess.display.style.ImageStyle;
 import chess.display.style.RegionStyle;
 import chess.display.style.Style;
 import javafx.scene.Group;
 import javafx.scene.image.Image;
 import javafx.scene.layout.Background;
 import javafx.scene.layout.BackgroundFill;
+import javafx.scene.layout.Border;
+import javafx.scene.layout.BorderStroke;
+import javafx.scene.layout.BorderWidths;
 import javafx.scene.layout.HBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 
 public class PlayerColorSelect {
-    private Group root;
+    private final Group root;
     private final HBox hbox;
-    private SelectableButton whiteButton;
-    private SelectableButton randomButton;
-    private SelectableButton blackButton;
+    private final SelectableButton whiteButton;
+    private final SelectableButton randomButton;
+    private final SelectableButton blackButton;
     private String value;
 
     public PlayerColorSelect() {
@@ -25,29 +27,50 @@ public class PlayerColorSelect {
 
         this.hbox = new HBox();
 
-        this.whiteButton = new SelectableButton(new Image(Style.PCS_WHITE_BUTTON_ICON_PATH), configureWhiteButtonStyle());
-        this.whiteButton.setUpOnClick(e -> System.out.println("WHITE BUTTON CLICKED"));
+        this.whiteButton = new SelectableButton(new Image(Style.PCS_WHITE_BUTTON_ICON_PATH), configureButtonStyle(Style.PCS_WHITE_BUTTON_COLOR), false);
+        this.whiteButton.setUpOnClick(e -> select("White"));
+
+        this.randomButton = new SelectableButton(new Image(Style.PCS_RANDOM_BUTTON_ICON_PATH), configureButtonStyle(Style.PCS_RANDOM_BUTTON_COLOR), false);
+        this.randomButton.setUpOnClick(e -> select("Random"));
+
+        this.blackButton = new SelectableButton(new Image(Style.PCS_BLACK_BUTTON_ICON_PATH), configureButtonStyle(Style.PCS_BLACK_BUTTON_COLOR), false);
+        this.blackButton.setUpOnClick(e -> select("Black"));
 
         this.hbox.getChildren().add(this.whiteButton);
+        this.hbox.getChildren().add(this.randomButton);
+        this.hbox.getChildren().add(this.blackButton);
+
+        // Make "Random" the default
+        this.randomButton.select();
+        this.value = "Random";
 
         this.root.getChildren().add(this.hbox);
     }
 
-    private static ButtonStyle configureWhiteButtonStyle() {
+    private static ButtonStyle configureButtonStyle(String color) {
         Rectangle shape = new Rectangle(Style.PCS_BUTTON_WIDTH, Style.PCS_BUTTON_HEIGHT);
 
-        RegionStyle idle = new RegionStyle(null, new Background(new BackgroundFill(Color.web(Style.PCS_WHITE_BUTTON_COLOR), null, null)));
+        Background bg = new Background(new BackgroundFill(Color.web(color), null, null));
+        Border border = new Border(new BorderStroke(Color.web(Style.PCS_BUTTON_BORDER_COLOR), Style.PCS_BUTTON_BORDER_STROKE_STYLE, null, new BorderWidths(Style.PCS_BUTTON_BORDER_WIDTH)));
 
-        return new ButtonStyle(new ImageStyle(Style.PCS_BUTTON_WIDTH, Style.PCS_BUTTON_HEIGHT), shape, idle, null, null);
+        RegionStyle idle = new RegionStyle(null, bg);
+        RegionStyle selected = new RegionStyle(border, bg);
+
+        return new ButtonStyle(Style.PCS_BUTTON_WIDTH, Style.PCS_BUTTON_HEIGHT, null, shape, idle, null, selected);
     }
 
-    //private static ButtonStyle configureRandomButtonStyle() {
-
-    //}
-
-    //private static ButtonStyle configureBlackButtonStyle() {
-
-    //}
+    private void select(String option) {
+        if (!"White".equals(option)) {
+            this.whiteButton.deselect();
+        }
+        if (!"Random".equals(option)) {
+            this.randomButton.deselect();
+        }
+        if (!"Black".equals(option)) {
+            this.blackButton.deselect();
+        }
+        this.value = option;
+    }
 
     public Group getRoot() {
         return this.root;

@@ -13,16 +13,19 @@ import javafx.scene.input.MouseEvent;
 public class SelectableButton extends StyledButton {
 
     private boolean isSelected;
+    private boolean renderPresses;
     
-    public SelectableButton(String rawText, ButtonStyle style) {
+    public SelectableButton(String rawText, ButtonStyle style, boolean renderPresses) {
         super(rawText, style);
         this.isSelected = false;
+        this.renderPresses = renderPresses;
         setUpOnClick();
     }
 
-    public SelectableButton(Image icon, ButtonStyle style) {
+    public SelectableButton(Image icon, ButtonStyle style, boolean renderPresses) {
         super(icon, style);
         this.isSelected = false;
+        this.renderPresses = renderPresses;
         setUpOnClick();
     }
 
@@ -32,8 +35,7 @@ public class SelectableButton extends StyledButton {
             return;
         }
         EventHandler<MouseEvent> fullEH = e -> {
-            this.isSelected = true;
-            setRegionStyle(this.style.getPressedStyle());
+            select();
             eh.handle(e);
         };
         this.setOnMouseClicked(fullEH);
@@ -41,8 +43,7 @@ public class SelectableButton extends StyledButton {
 
     private void setUpOnClick() {
         EventHandler<MouseEvent> fullEH = e -> {
-            this.isSelected = true;
-            setRegionStyle(this.style.getPressedStyle());
+            select();
         };
         this.setOnMouseClicked(fullEH);
     }
@@ -51,15 +52,30 @@ public class SelectableButton extends StyledButton {
         return this.isSelected;
     }
 
+    public void select() {
+        this.isSelected = true;
+        this.isPressed = true;
+        setRegionStyle(this.style.getPressedStyle());
+    }
+
     public void deselect() {
         this.isSelected = false;
+        this.isPressed = false;
         setRegionStyle(this.style.getIdleStyle());
+    }
+
+    @Override protected void press() {
+        System.out.println("PRESS");
+        this.isPressed = true;
+        if (this.renderPresses) {
+            setRegionStyle(this.style.getPressedStyle());
+        }
     }
 
     @Override protected void release() {
         System.out.println("RELEASE");
-        this.isPressed = false;
         if (!this.isSelected) {
+            this.isPressed = false;
             if (!this.isHovered || !hasHoverStyle()) {
                 setRegionStyle(this.style.getIdleStyle());
             } else {

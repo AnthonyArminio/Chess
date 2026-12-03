@@ -12,7 +12,6 @@ chess\intel\util\Vector.class
 chess\display\PromotionUI.class
 chess\logic\ChessPosition.class
 chess\logic\util\condition\DisplacementCondition.class
-chess\display\style\ImageStyle.class
 chess\logic\ChessPiece.class
 chess\intel\technique\SinglePawnEndgame.class
 chess\intel\training\StandardInputStrategy.class

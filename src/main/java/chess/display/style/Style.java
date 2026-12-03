@@ -38,17 +38,17 @@ public class Style {
     private static final String BUTTON_HOVER_GRADIENT_START_COLOR = "#0055ff";
     private static final String BUTTON_HOVER_GRADIENT_END_COLOR = "#00ddff";
     private static final BorderStrokeStyle BUTTON_HOVER_BORDER_STROKE_STYLE = BorderStrokeStyle.SOLID;
-    private static final String BUTTON_HOVER_BORDER_COLOR = "#ffff00";
+    private static final String BUTTON_HOVER_BORDER_COLOR = "#ffdd00";
     private static final double BUTTON_HOVER_BORDER_WIDTH = 1.5;
 
     private static final String BUTTON_PRESSED_GRADIENT_START_COLOR = "#4499ff";
     private static final String BUTTON_PRESSED_GRADIENT_END_COLOR = "#44ffff";
     private static final BorderStrokeStyle BUTTON_PRESSED_BORDER_STROKE_STYLE = BorderStrokeStyle.SOLID;
-    private static final String BUTTON_PRESSED_BORDER_COLOR = "#ffff00";
+    private static final String BUTTON_PRESSED_BORDER_COLOR = "#ffdd00";
     private static final double BUTTON_PRESSED_BORDER_WIDTH = 1.5;
 
-    private static final double DEFAULT_BUTTON_WIDTH = 100.0;
-    private static final double DEFAULT_BUTTON_HEIGHT = 30.0;
+    private static final double DEFAULT_BUTTON_WIDTH = 65.0;
+    private static final double DEFAULT_BUTTON_HEIGHT = 15.0;
     private static final double DEFAULT_BUTTON_ARC_RADIUS = 5.0;
 
     // Control Panel
@@ -58,10 +58,17 @@ public class Style {
     public static final double CONTROL_PANEL_BACKDROP_BORDER_THICKNESS = 3.0;
 
     // Player Color Select
-    public static final double PCS_BUTTON_WIDTH = 100.0;
-    public static final double PCS_BUTTON_HEIGHT = 30.0;
+    public static final double PCS_BUTTON_WIDTH = 30.0;
+    public static final double PCS_BUTTON_HEIGHT = 20.0;
+    public static final String PCS_BUTTON_BORDER_COLOR = "#ffdd00";
+    public static final BorderStrokeStyle PCS_BUTTON_BORDER_STROKE_STYLE = BorderStrokeStyle.SOLID;
+    public static final double PCS_BUTTON_BORDER_WIDTH = 1.5;
     public static final String PCS_WHITE_BUTTON_ICON_PATH = "file:assets/sprites/White_King.png";
     public static final String PCS_WHITE_BUTTON_COLOR = "#ffffff";
+    public static final String PCS_RANDOM_BUTTON_ICON_PATH = "file:assets/sprites/Black_Pawn.png";
+    public static final String PCS_RANDOM_BUTTON_COLOR = "#888888";
+    public static final String PCS_BLACK_BUTTON_ICON_PATH = "file:assets/sprites/Black_King.png";
+    public static final String PCS_BLACK_BUTTON_COLOR = "#333333";
 
     public static final TextStyle DEFAULT_TEXT_STYLE = configureTextStyle();
     public static final ButtonStyle BUTTON_STYLE = configureButtonStyle();
@@ -94,6 +101,6 @@ public class Style {
         RegionStyle idle = new RegionStyle(border, background);
         RegionStyle hover = new RegionStyle(borderHover, hoverBackground);
         RegionStyle pressed = new RegionStyle(borderPressed, pressedBackground);
-        return new ButtonStyle(textStyle, shape, idle, hover, pressed);
+        return new ButtonStyle(DEFAULT_BUTTON_WIDTH, DEFAULT_BUTTON_HEIGHT, textStyle, shape, idle, hover, pressed);
     }
 }
