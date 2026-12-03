@@ -52,10 +52,13 @@ public class Style {
     private static final double DEFAULT_BUTTON_ARC_RADIUS = 5.0;
 
     // Control Panel
-    public static final double CONTROL_PANEL_WIDTH = 150.0;
+    public static final double CONTROL_PANEL_WIDTH = 155.0;
     public static final String CONTROL_PANEL_BACKDROP_COLOR = "#111111";
     public static final String CONTROL_PANEL_BACKDROP_BORDER_COLOR = PRIMARY_COLOR;
     public static final double CONTROL_PANEL_BACKDROP_BORDER_THICKNESS = 3.0;
+    public static final double CONTROL_PANEL_LEFT_MARGIN = 8.0;
+    public static final double CONTROL_PANEL_TOP_MARGIN = 6.0;
+    public static final double CONTROL_PANEL_PCS_TOP_MARGIN = 6.0;
 
     // Player Color Select
     public static final double PCS_BUTTON_WIDTH = 30.0;

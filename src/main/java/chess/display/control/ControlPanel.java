@@ -18,6 +18,7 @@ import chess.intel.technique.SingleQueenEndgame;
 import chess.intel.technique.SingleRookEndgame;
 import chess.logic.ChessPosition;
 import javafx.collections.FXCollections;
+import javafx.geometry.Insets;
 import javafx.geometry.Point2D;
 import javafx.scene.Group;
 import javafx.scene.control.Button;
@@ -26,7 +27,6 @@ import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.text.Text;
-import chess.display.control.PlayerColorSelect;
 
 /**
  * Represents a control panel that the user may use to control game options.
@@ -34,11 +34,10 @@ import chess.display.control.PlayerColorSelect;
 public class ControlPanel {
 
     private static final String[] OPPONENT_TYPE_OPTIONS = {"Human (Hot Seat)", "Computer"};
-    private static final String[] PLAYER_COLOR_OPTIONS = {"White", "Black", "Random"};
 
     private final Group root;
     private final VBox container;
-    private Rectangle backdrop;
+    private final Rectangle backdrop;
     private final VBox choiceBoxContainer;
     private final VBox opponentTypeSelectContainer;
     private final VBox playerColorSelectContainer;
@@ -57,6 +56,7 @@ public class ControlPanel {
         this.backdrop.setStrokeWidth(Style.CONTROL_PANEL_BACKDROP_BORDER_THICKNESS);
 
         this.container = new VBox();
+        this.container.setPrefWidth(Style.CONTROL_PANEL_WIDTH);
 
         this.choiceBoxContainer = new VBox();
 
@@ -74,9 +74,10 @@ public class ControlPanel {
 
         this.playerColorSelectContainer = new VBox();
         this.playerColorSelectContainer.getChildren().add(new StyledText("Play As:", Style.DEFAULT_TEXT_STYLE));
-        
+
         this.playerColorSelect = new PlayerColorSelect();
         this.playerColorSelectContainer.getChildren().add(this.playerColorSelect.getRoot());
+        this.playerColorSelectContainer.setPadding(new Insets(Style.CONTROL_PANEL_PCS_TOP_MARGIN, 0, 0, 0));
 
         this.choiceBoxContainer.getChildren().add(this.opponentTypeSelectContainer);
 
@@ -87,6 +88,7 @@ public class ControlPanel {
         this.container.getChildren().add(this.choiceBoxContainer);
         this.container.getChildren().add(new Text(""));
         this.container.getChildren().add(this.newGameButton);
+        this.container.setPadding(new Insets(Style.CONTROL_PANEL_TOP_MARGIN, 0, 0, Style.CONTROL_PANEL_LEFT_MARGIN));
 
         this.root.getChildren().add(this.backdrop);
         this.root.getChildren().add(this.container);
