@@ -52,13 +52,13 @@ public class ChessLogic {
             return false;
         }
 
-        // cannot castle through or out of check
+        // cannot castle through or out of check, or capture by castling
         if (move.isKingsideCastle() && 
-            (ChessLogic.isCheck(position) || ChessLogic.isCheck(position.afterAlteration(move.getStart(), move.getStart() + 1)))) {
+            (!position.isEmpty(move.getStart() + 2) || ChessLogic.isCheck(position) || ChessLogic.isCheck(position.afterAlteration(move.getStart(), move.getStart() + 1)))) {
             return false;
         }
         if (move.isQueensideCastle() && 
-            (ChessLogic.isCheck(position) || ChessLogic.isCheck(position.afterAlteration(move.getStart(), move.getStart() - 1)))) {
+            (!position.isEmpty(move.getStart() - 2) || !position.isEmpty(move.getStart() - 1) || ChessLogic.isCheck(position) || ChessLogic.isCheck(position.afterAlteration(move.getStart(), move.getStart() - 1)))) {
             return false;
         }
 
