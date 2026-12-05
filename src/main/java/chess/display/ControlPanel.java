@@ -4,7 +4,13 @@ import java.util.ArrayList;
 
 import chess.application.Chess;
 import chess.application.ChessGame;
+import chess.intel.Agent;
 import chess.intel.Player;
+import chess.intel.strategy.PositionalStrategy;
+import chess.intel.strategy.Strategy;
+import chess.intel.technique.SinglePawnEndgame;
+import chess.intel.technique.SingleQueenEndgame;
+import chess.intel.technique.SingleRookEndgame;
 import chess.logic.ChessPosition;
 import javafx.collections.FXCollections;
 import javafx.geometry.Point2D;
@@ -21,14 +27,15 @@ public class ControlPanel {
     private static final String[] OPPONENT_TYPE_OPTIONS = {"Human (Hot Seat)", "Computer"};
     private static final String[] PLAYER_COLOR_OPTIONS = {"White", "Black", "Random"};
 
-    private Chess app;
-    private VBox container;
-    private VBox choiceBoxContainer;
-    private VBox opponentTypeSelectContainer;
-    private VBox playerColorSelectContainer;
-    private Button newGameButton;
-    private ChoiceBox<String> opponentTypeSelect;
-    private ChoiceBox<String> playerColorSelect;
+    private final Chess app;
+    private final VBox container;
+    private final VBox choiceBoxContainer;
+    private final VBox opponentTypeSelectContainer;
+    private final VBox playerColorSelectContainer;
+    private final Button newGameButton;
+    private final Button testGameButton;
+    private final ChoiceBox<String> opponentTypeSelect;
+    private final ChoiceBox<String> playerColorSelect;
 
     public ControlPanel(Chess app){
         this.app = app;
@@ -64,6 +71,10 @@ public class ControlPanel {
         this.container.getChildren().add(this.choiceBoxContainer);
         this.container.getChildren().add(new Text(""));
         this.container.getChildren().add(this.newGameButton);
+
+        this.testGameButton = new Button("Test Game");
+        this.testGameButton.setOnAction(e -> onTestGameButtonPressed());
+        this.container.getChildren().add(this.testGameButton);
     }
 
     public VBox getContainer(){
@@ -86,11 +97,13 @@ public class ControlPanel {
                 userPlaysWhite = Math.random() > 0.5;
             }
 
-            whitePlayer = userPlaysWhite ? whitePlayer : Chess.getDefaultAgent();
-            blackPlayer = userPlaysWhite ? Chess.getDefaultAgent() : blackPlayer;
+            whitePlayer = userPlaysWhite ? whitePlayer : getDefaultAgent();
+            blackPlayer = userPlaysWhite ? getDefaultAgent() : blackPlayer;
             flip = false;
             flipAtStart = !userPlaysWhite;
         }
+
+        this.app.getDisplayedGame().stop();
         
         BoardUISettings settings = configureSettings();
         createNewGame(whitePlayer, blackPlayer, new ChessBoard(Point2D.ZERO, flipAtStart, flip, settings), true);
@@ -108,7 +121,14 @@ public class ControlPanel {
         }
     }
 
-    private BoardUISettings configureSettings() {
+    private void onTestGameButtonPressed() {
+        this.app.getDisplayedGame().stop();
+
+        BoardUISettings settings = configureSettings();
+        createNewGame(getDefaultAgent(), getDefaultAgent(), SingleRookEndgame.randomSamplePosition(), new ChessBoard(Point2D.ZERO, false, false, settings), true);
+    }
+
+    public BoardUISettings configureSettings() {
         return new BoardUISettings();
     }
 
@@ -139,6 +159,14 @@ public class ControlPanel {
         //
         return true;
         //
+    }
+
+    public static Player getDefaultAgent() {
+        Strategy strategy = new PositionalStrategy();
+        strategy.addTechnique(new SingleQueenEndgame());
+        strategy.addTechnique(new SingleRookEndgame());
+        strategy.addTechnique(new SinglePawnEndgame());
+        return new Agent(strategy, 5, true);
     }
 
 }

@@ -1,6 +1,7 @@
 package chess.intel.technique;
 
 import chess.intel.strategy.Evaluation;
+import chess.intel.strategy.TechnicalEvaluation;
 import chess.logic.ChessPosition;
 import chess.logic.util.condition.PositionalCondition;
 
@@ -12,20 +13,30 @@ public abstract class Technique {
     protected boolean active = false;
     protected PositionalCondition activateCondition = (pos) -> pos.countPieces() <= 4;
 
-    public void tryActivate(ChessPosition position) {
-        if (!this.active) {
-            this.active = activateCondition.test(position);
-        }
+    public boolean tryActivate(ChessPosition position) {
+        this.active = activateCondition.test(position);
+        return this.active;
     }
-
     public boolean isActive() {
         return this.active;
     }
 
     /**
-     * Returns the known evaluation of a position relevant to this Technique. If the position is unknown, returns `Evaluation.UNDECIDED`.
-     * @param position The position to evaluate
-     * @return The known evaluation of the position, or `Evaluation.UNDECIDED` if the position is unknown.
+     * Optional function that improves performance by evaluating a position before branching. If a conclusion is reached,
+     * the agent will not branch.
+     * @param position
+     * @return
      */
-    public abstract Evaluation evaluate(ChessPosition position);
+    public Evaluation objectiveEvaluate(ChessPosition position) {
+        return Evaluation.INCONCLUSIVE;
+    }
+
+    /**
+     * Returns the known evaluation of a position relevant to this Technique. If the position is unknown, returns `TechnicalEvaluation.TECHNICAL_INCONCLUSIVE`.
+     * To be useful, mathematically determine a worst-case evaluation which still strictly decreases as the computer makes progress towards a
+     * terminal state.
+     * @param position The position to evaluate
+     * @return The known evaluation of the position, or `TechnicalEvaluation.TECHNICAL_INCONCLUSIVE` if the position is unknown.
+     */
+    public abstract TechnicalEvaluation evaluate(ChessPosition position);
 }

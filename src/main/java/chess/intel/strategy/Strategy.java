@@ -1,8 +1,13 @@
 package chess.intel.strategy;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
+import chess.intel.strategy.util.EvaluationConfidence;
 import chess.intel.technique.Technique;
+import chess.intel.util.DataMath;
 import chess.logic.ChessMove;
 import chess.logic.ChessPosition;
 import chess.logic.util.ChessLogic;
@@ -14,24 +19,45 @@ import chess.logic.util.condition.MoveFilter;
 public abstract class Strategy {
 
     protected ArrayList<Technique> techniques = new ArrayList<>();
+    protected Technique activatedTechnique = null;
+    protected boolean interrupt = false;
 
     public Evaluation evaluate(ChessPosition position) {
-        Evaluation baseEval = objectiveEvaluate(position);
-        if (baseEval == Evaluation.UNDECIDED) {
-            return subjectiveEvaluate(position);
+        Evaluation eval = Strategy.baseEvaluate(position);
+        if (eval.getConfidence() == EvaluationConfidence.INCONCLUSIVE) {
+            eval = objectiveEvaluate(position);
         }
-        return baseEval;
+        if (eval.getConfidence() == EvaluationConfidence.INCONCLUSIVE) {
+            eval = technicalEvaluate(position);
+        }
+        if (eval.getConfidence() == EvaluationConfidence.INCONCLUSIVE) {
+            eval = subjectiveEvaluate(position);
+        }
+        return eval;
+    }
+
+    public static Evaluation baseEvaluate(ChessPosition position) {
+        return ChessLogic.getBaseEvaluation(position);
     }
 
     public Evaluation objectiveEvaluate(ChessPosition position) {
-        Evaluation eval = ChessLogic.getBaseEvaluation(position);
-        for (Technique technique : this.techniques) {
-            if (eval != Evaluation.UNDECIDED) return eval;
-            if (technique.isActive()) {
-                eval = technique.evaluate(position);
+        if (this.activatedTechnique != null) {
+            Evaluation objectiveEval = this.activatedTechnique.objectiveEvaluate(position);
+            if (objectiveEval.getConfidence() != EvaluationConfidence.INCONCLUSIVE) {
+                return objectiveEval.setConfidence(EvaluationConfidence.OBJECTIVE);
             }
         }
-        return eval;
+        return Evaluation.INCONCLUSIVE;
+    }
+
+    public TechnicalEvaluation technicalEvaluate(ChessPosition position) {
+        if (this.activatedTechnique != null) {
+            TechnicalEvaluation technicalEval = this.activatedTechnique.evaluate(position);
+            if (technicalEval.getConfidence() != EvaluationConfidence.INCONCLUSIVE) {
+                return technicalEval;
+            }
+        }
+        return TechnicalEvaluation.TECHNICAL_INCONCLUSIVE;
     }
 
     public boolean evaluateStability(ChessPosition position, ChessMove previousMove) {
@@ -46,9 +72,21 @@ public abstract class Strategy {
         this.techniques.add(t);
     }
 
+    /**
+     * Updates the current active technique
+     * @param position
+     */
     public void tryActivateTechniques(ChessPosition position) {
-        for (Technique technique : this.techniques) {
-            technique.tryActivate(position);
+        if (this.activatedTechnique != null && !this.activatedTechnique.tryActivate(position)) {
+            this.activatedTechnique = null;
+        }
+        
+        int t = 0;
+        while (this.activatedTechnique == null && t < this.techniques.size()) {
+            if (this.techniques.get(t).tryActivate(position)) {
+                this.activatedTechnique = this.techniques.get(t);
+            }
+            t++;
         }
     }
 
@@ -59,4 +97,122 @@ public abstract class Strategy {
      * @return A double evaluation of the position.
      */
     public abstract Evaluation subjectiveEvaluate(ChessPosition position);
+
+    /**
+     * Performs a recursive minimax search of all possible moves from a given starting position to a certain
+     * depth, with alpha-beta pruning. Returns an evaluation of the position based on the search.
+     * @param position the position to evaluate
+     * @param previousMove the move that was most recently made in the position (can be null)
+     * @param color the color to play for ('w' to maximize, 'b' to minimize).
+     * @param depth the depth to search (ply)
+     * @param static the static Evaluation of `position`, if known.
+     * @param alphabeta the best achieved value of the siblings of this instance of the method call.
+     * @param rootcall true if the call was from outside the function itself.
+     * @return An Evaluation representing how advantageous the given position is for one player
+     * @throws InterruptedException If calculation is interrupted by another Thread.
+     */
+    public Evaluation minimaxEvaluate(ChessPosition position, ChessMove previousMove, char color, int depth, Evaluation staticEval, Evaluation alphabeta, boolean rootcall) throws InterruptedException {
+
+        if (this.interrupt) {
+            this.interrupt = false;
+            throw new InterruptedException("Calculation interrupted.");
+        }
+
+        // base and objective evaluations
+        Evaluation baseEval = Strategy.baseEvaluate(position);
+        if (baseEval.getConfidence() != EvaluationConfidence.INCONCLUSIVE) {
+            return baseEval;
+        }
+        Evaluation objectiveEval = objectiveEvaluate(position);
+        if (!rootcall && objectiveEval.getConfidence() != EvaluationConfidence.INCONCLUSIVE) {
+            return objectiveEval;
+        }
+
+        MoveFilter filter = (p, m) -> true;
+        if (depth <= 0) {
+            if (previousMove != null && !evaluateStability(position, previousMove)) {
+                filter = unstableCaseFilter(position, previousMove);
+            } else {
+                // base case 1: reached the max depth and the position is stable
+                return staticEval;
+            }
+        }
+
+        List<ChessMove> possibleMoves = ChessLogic.generateLegalMoves(position, filter);
+        if (possibleMoves.isEmpty()) { // only occurs when a filter is used; otherwise, there will always be at least one legal move at this point
+            // base case 2: reached an unstable position with no way to respond
+            return staticEval;
+        }
+
+        // sort moves before analyzing them
+        Map<ChessMove, Evaluation> evalMap = new HashMap<>();
+        Map<ChessMove, ChessPosition> posMap = new HashMap<>();
+        for (ChessMove move : possibleMoves) {
+            ChessPosition newPos = position.afterMove(move);
+            Evaluation sEval = evaluate(newPos);
+            evalMap.put(move, sEval);
+            posMap.put(move, newPos);
+        }
+        DataMath.quickSort(possibleMoves, (a, b) -> evalMap.get(a).compareTo(evalMap.get(b)), color == 'w');
+
+        Evaluation eval;
+        Evaluation bestEval = Evaluation.INCONCLUSIVE;
+        ChessMove bestMove = null;
+
+        if (!rootcall) {
+            TechnicalEvaluation technicalEval = technicalEvaluate(position);
+            if (color == technicalEval.getOptimist()) {
+                bestEval = technicalEval;
+            } else if (color == 'w' && technicalEval.compareTo(alphabeta) < 0 || color == 'b' && technicalEval.compareTo(alphabeta) > 0) {
+                alphabeta = technicalEval;
+            }
+        }
+        
+        if (color == 'w') {
+            // maximizing case
+
+            for (ChessMove move : possibleMoves) {
+            //for (Evaluation staticEval : staticEvaluations) {
+                eval = minimaxEvaluate(posMap.get(move), move, ChessLogic.opponentOf(color), depth - 1, evalMap.get(move), bestEval, false);
+                
+                // alpha-beta pruning
+                if (alphabeta.getConfidence() != EvaluationConfidence.INCONCLUSIVE && eval.compareTo(alphabeta) >= 0) {
+                    return alphabeta;
+                    
+                } else if (bestEval.getConfidence() == EvaluationConfidence.INCONCLUSIVE || eval.compareTo(bestEval) > 0) {
+                    bestMove = move;
+                    bestEval = eval;
+                }
+                
+            }
+
+        } else { 
+            // minimizing case
+
+            for (ChessMove move : possibleMoves) {
+            //for (Evaluation staticEval : staticEvaluations) {
+                eval = minimaxEvaluate(posMap.get(move), move, ChessLogic.opponentOf(color), depth - 1, evalMap.get(move), bestEval, false);
+
+                // alpha-beta pruning
+                if (alphabeta.getConfidence() != EvaluationConfidence.INCONCLUSIVE && eval.compareTo(alphabeta) <= 0) {
+                    return alphabeta;
+                    
+                } else if (bestEval.getConfidence() == EvaluationConfidence.INCONCLUSIVE || eval.compareTo(bestEval) < 0) {
+                    bestEval = eval;
+                    bestMove = move;
+                }
+                
+            }
+        }
+
+        return bestMove == null ? bestEval : bestEval.step(bestMove);
+    }
+
+    /**
+     * Interrupts the long-running `minimaxEvaluate` method
+     * @return
+     */
+    public void interrupt() {
+        this.interrupt = true;
+    }
 }

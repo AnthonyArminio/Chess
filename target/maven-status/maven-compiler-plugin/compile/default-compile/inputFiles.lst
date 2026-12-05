@@ -1,6 +1,7 @@
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\application\Chess.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\application\ChessGame.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\application\ChessRunner.java
+C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\application\MouseActions.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\BoardUISettings.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\ChessBoard.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\display\ControlPanel.java
@@ -13,9 +14,15 @@ C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\intel\strategy\Material
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\intel\strategy\NeuralNetwork.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\intel\strategy\PositionalStrategy.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\intel\strategy\Strategy.java
+C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\intel\strategy\TechnicalEvaluation.java
+C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\intel\strategy\util\EvaluationConfidence.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\intel\strategy\util\PositionalWeights.java
+C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\intel\technique\SinglePawnEndgame.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\intel\technique\SingleQueenEndgame.java
+C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\intel\technique\SingleRookEndgame.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\intel\technique\Technique.java
+C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\intel\technique\util\PieceConfiguration.java
+C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\intel\technique\util\TechniqueLogic.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\intel\training\Generation.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\intel\training\InputStrategy.java
 C:\Users\tonya\Coding Projects\Chess\src\main\java\chess\intel\training\StandardInputStrategy.java

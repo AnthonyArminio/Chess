@@ -1,6 +1,8 @@
 package chess.logic.util;
 
 import java.util.ArrayList;
+import java.util.Set;
+import java.util.HashSet;
 
 import chess.intel.strategy.Evaluation;
 import chess.logic.ChessMove;
@@ -50,13 +52,13 @@ public class ChessLogic {
             return false;
         }
 
-        // cannot castle through or out of check
+        // cannot castle through or out of check, or capture by castling
         if (move.isKingsideCastle() && 
-            (ChessLogic.isCheck(position) || ChessLogic.isCheck(position.afterAlteration(move.getStart(), move.getStart() + 1)))) {
+            (!position.isEmpty(move.getStart() + 2) || ChessLogic.isCheck(position) || ChessLogic.isCheck(position.afterAlteration(move.getStart(), move.getStart() + 1)))) {
             return false;
         }
         if (move.isQueensideCastle() && 
-            (ChessLogic.isCheck(position) || ChessLogic.isCheck(position.afterAlteration(move.getStart(), move.getStart() - 1)))) {
+            (!position.isEmpty(move.getStart() - 2) || !position.isEmpty(move.getStart() - 1) || ChessLogic.isCheck(position) || ChessLogic.isCheck(position.afterAlteration(move.getStart(), move.getStart() - 1)))) {
             return false;
         }
 
@@ -291,6 +293,38 @@ public class ChessLogic {
         }
     }
 
+    public static int colorToInt(char color) {
+        if (color == 'w') {
+            return 1;
+        } else {
+            return -1;
+        }
+    }
+
+    public static Set<Integer> coverage(int origin, int[][] movement) {
+        Set<Integer> coverage = new HashSet<>();
+        
+        for (int[] line : movement) {
+
+            int previous = origin;
+            boolean outOfBounds = false;
+
+            for (int displacement : line) {
+                if (displacement != 0 && !outOfBounds) {
+                    if (GridMath.isOutOfBounds(previous, origin + displacement)) {
+                        outOfBounds = true;
+                    } else {
+                        coverage.add(origin + displacement);
+                    }
+                    previous = origin + displacement;
+                }
+            }
+        }
+
+        return coverage;
+
+    }
+
     /**
      * Searches the vision of a piece at a given location in a given context for a visible square that matches a specified
      * condition.
@@ -445,7 +479,7 @@ public class ChessLogic {
         } else if (isStalemate(position) || isThreefoldRepetition(position) || isInsufficientMaterial(position)) {
             return Evaluation.DRAW;
         } else {
-            return Evaluation.UNDECIDED;
+            return Evaluation.INCONCLUSIVE;
         }
     }
 }

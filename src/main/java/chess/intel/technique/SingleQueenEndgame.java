@@ -1,6 +1,11 @@
 package chess.intel.technique;
 
-import chess.intel.strategy.Evaluation;
+import java.util.Set;
+
+import chess.intel.strategy.TechnicalEvaluation;
+import chess.intel.technique.util.TechniqueLogic;
+import chess.intel.util.DataMath;
+import chess.logic.ChessPiece;
 import chess.logic.ChessPosition;
 import chess.logic.util.ChessLogic;
 import chess.logic.util.GridMath;
@@ -21,6 +26,38 @@ public class SingleQueenEndgame extends Technique {
 
         return new ChessPosition(positionArray, stateArray);
     }
+
+    public static ChessPosition randomSamplePosition() {
+        int firstKing = DataMath.randomInt(0, 63);
+        Set<Integer> exclusion = ChessLogic.coverage(firstKing, ChessPiece.BASE_KING_MOVEMENT);
+        exclusion.add(firstKing);
+        int secondKing = DataMath.randomInt(0, 63, exclusion);
+
+        exclusion.clear();
+        exclusion.add(firstKing);
+        exclusion.add(secondKing);
+        int queen = DataMath.randomInt(0, 63, exclusion);
+        int queenColor = DataMath.randomInt(0, 1);
+
+        int[] positionArray = {0, 0, 0, 0, 0, 0, 0, 0,
+                               0, 0, 0, 0, 0, 0, 0, 0,
+                               0, 0, 0, 0, 0, 0, 0, 0,
+                               0, 0, 0, 0, 0, 0, 0, 0,
+                               0, 0, 0, 0, 0, 0, 0, 0,
+                               0, 0, 0, 0, 0, 0, 0, 0,
+                               0, 0, 0, 0, 0, 0, 0, 0,
+                               0, 0, 0, 0, 0, 0, 0, 0};
+
+        positionArray[firstKing] = queenColor == 0 ? -6 : 6;
+        positionArray[secondKing] = queenColor == 0 ? 6 : -6;
+        positionArray[queen] = queenColor == 0 ? 5 : -5;
+
+        int[] stateArray = {-1, 0, 0, 0, 0, 0};
+
+        stateArray[5] = -1 * (queenColor - 1);
+
+        return new ChessPosition(positionArray, stateArray);
+    }
     
     public SingleQueenEndgame() {
         this.activateCondition = (pos) -> {
@@ -28,18 +65,22 @@ public class SingleQueenEndgame extends Technique {
         };
     }
 
-    @Override public Evaluation evaluate(ChessPosition position) {
+    @Override public TechnicalEvaluation evaluate(ChessPosition position) {
         int queenSquare = ChessLogic.findMatchingPiece(position, 'Q');
+        if (queenSquare < 0) {
+            return TechnicalEvaluation.TECHNICAL_INCONCLUSIVE;
+        }
         char queenColor = position.getPieceAt(queenSquare).getColor();
-        if (queenColor == position.colorToMove()) {
-            return Evaluation.UNDECIDED;
+
+        if (position.colorToMove() == queenColor) {
+            return TechnicalEvaluation.TECHNICAL_INCONCLUSIVE;
         }
 
         int kingSquare = ChessLogic.findMatchingPiece(position, 'K', queenColor);
         int enemyKingSquare = ChessLogic.findMatchingPiece(position, 'K', ChessLogic.opponentOf(queenColor));
 
         if (ChessLogic.isCheck(position)) {
-            return Evaluation.UNDECIDED;
+            return TechnicalEvaluation.TECHNICAL_INCONCLUSIVE;
         }
 
         int queenFile = GridMath.getFile(queenSquare);
@@ -53,7 +94,7 @@ public class SingleQueenEndgame extends Technique {
 
         if (isInQuadrant(kingFile, kingRank, queenFile, queenRank, quadrant)) {
             // If the king is on the same side of the queen as the enemy king, the checkmate may not be possible.
-            return Evaluation.UNDECIDED;
+            return TechnicalEvaluation.TECHNICAL_INCONCLUSIVE;
         }
 
         int borderFile = keyFile(quadrant, 1, 8);
@@ -70,7 +111,7 @@ public class SingleQueenEndgame extends Technique {
             clock = kingAssistToRank(kingFile, kingRank, queenFile, enemyKingFile, quadrant);
         }
 
-        return Evaluation.mateIn(clock, queenColor);
+        return TechnicalEvaluation.mateIn(clock, queenColor, queenColor);
 
 
     }
@@ -133,10 +174,6 @@ public class SingleQueenEndgame extends Technique {
         }
     }
 
-    private static int timeTo(int kingFile, int kingRank, int destinationFile, int destinationRank) {
-        return 2 * Math.max(Math.abs(destinationFile - kingFile), Math.abs(destinationRank - kingRank));
-    }
-
     private static int kingAssistToFile(int kingFile, int kingRank, int queenRank, int enemyKingRank, String quadrant) {
         int borderFile = keyFile(quadrant, 1, 8);
         int borderRank = keyRank(quadrant, 1, 8);
@@ -146,12 +183,12 @@ public class SingleQueenEndgame extends Technique {
         if (kingRank == enemyKingRank) {
             return 2 * (Math.abs(borderFile - kingFile) - 1);
         } else if (Math.abs(borderRank - kingRank) > Math.abs(borderRank - enemyKingRank)) {
-            return timeTo(kingFile, kingRank, goalFile, goalRank) + 2;
+            return TechniqueLogic.timeTo(kingFile, kingRank, goalFile, goalRank, false) + 2;
         } else {
             if ("bottom-left".equals(quadrant) || "bottom-right".equals(quadrant)) {
-                return timeTo(kingFile, kingRank, goalFile, Math.max(queenRank - 3, 1)) + 2;
+                return TechniqueLogic.timeTo(kingFile, kingRank, goalFile, Math.max(queenRank - 3, 1), false) + 2;
             } else {
-                return timeTo(kingFile, kingRank, goalFile, Math.min(queenRank + 3, 8)) + 2;
+                return TechniqueLogic.timeTo(kingFile, kingRank, goalFile, Math.min(queenRank + 3, 8), false) + 2;
             }
         }
     }
@@ -165,12 +202,12 @@ public class SingleQueenEndgame extends Technique {
         if (kingFile == enemyKingFile) {
             return 2 * (Math.abs(borderRank - kingRank) - 1);
         } else if (Math.abs(borderFile - kingFile) > Math.abs(borderFile - enemyKingFile)) {
-            return timeTo(kingFile, kingRank, goalFile, goalRank) + 2;
+            return TechniqueLogic.timeTo(kingFile, kingRank, goalFile, goalRank, false) + 2;
         } else {
             if ("bottom-left".equals(quadrant) || "top-left".equals(quadrant)) {
-                return timeTo(kingFile, kingRank, Math.max(queenFile - 3, 1), goalRank) + 2;
+                return TechniqueLogic.timeTo(kingFile, kingRank, Math.max(queenFile - 3, 1), goalRank, false) + 2;
             } else {
-                return timeTo(kingFile, kingRank, Math.min(queenFile + 3, 8), goalRank) + 2;
+                return TechniqueLogic.timeTo(kingFile, kingRank, Math.min(queenFile + 3, 8), goalRank, false) + 2;
             }
         }
     }
